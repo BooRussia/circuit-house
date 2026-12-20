@@ -59,7 +59,7 @@ export function section(el,inspect,icon){
  dx=limit(dx,-Math.max(0,(1536*scale-w)/2),Math.max(0,(1536*scale-w)/2))
  dy=limit(dy,-Math.max(0,(1024*scale-h)/2),Math.max(0,(1024*scale-h)/2))
  picture.style.transform='translate('+ (w/2+dx-768*scale)+'px,'+(h/2+dy-512*scale)+'px) scale('+scale+')'
- let placed=[],top=compact?45:63,low=h-top
+ let placed=[],top=compact?51:74,low=h-top
  const collide=(x,y,bw,bh)=>placed.some(([a,b,c,d])=>Math.abs(x-a)<(c+bw)/2+6&&Math.abs(y-b)<(d+bh)/2+5)
  pinList.forEach((b,j)=>{
  let [id,name,X,Y,ox,oy,ic,br]=targets[j],[x,y]=locate(X,Y),current=state.selected===id
@@ -84,7 +84,7 @@ export function section(el,inspect,icon){
  let show=(br===state.branch||state.trips[br])&&j!==7
  b.hidden=x<0||x>w||y<0||y>h
  if(b.hidden)return
- b.className='photoTap'+(show?' measured':'')+(state.trips[br]?' dead':'')
+ b.className='photoTap'+(show?' measured':'')+(show&&state.trips[br]?' dead':'')
  if(show){let xs=compact?39:50;x=limit(x,xs,w-xs);y=limit(y+(br===0?31:br===2?34:-32),top+12,low-12)
  for(let k=0;k<4&&read.some(([a,c])=>Math.abs(a-x)<xs*2&&Math.abs(c-y)<30);k++)y+=br===0?-31:31
  read.push([x,y])

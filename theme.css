@@ -55,3 +55,12 @@ body.orbit #photo{display:none}body.orbit #model{display:block}body.orbit #stage
 @media(max-width:670px){header{height:100px}main{height:calc(100dvh - 100px)}.photoPin span{padding:6px 8px;font-size:.72rem}.photoPin:after{width:7px;height:7px;top:-3px;left:-3px}#tools .control{padding:0 9px;gap:5px}.control svg{width:16px}#orbitToggle{padding:0 8px;gap:5px}#tools .row>.control:first-child>svg:first-child{display:none}#foot .hint{display:none}#tools>.row{gap:5px}.pin strong{font-size:.72rem;padding:6px 7px}}
 @media(max-width:384px){#tools .row>.control{font-size:.74rem}#orbitToggle svg{display:none}#tools .row .switch{width:28px}#tools,#foot{left:6px;right:6px}.brand{font-size:1.14rem}}
 @media(max-height:640px) and (max-width:800px){main{height:auto;grid-template-rows:320px 480px}.expanded main{height:calc(100dvh - 100px);grid-template-rows:100%}}
+.photoTap.dead:not(.measured){background:transparent}
+#tools .row>.control:first-child{white-space:nowrap}
+@media(max-width:670px){
+ .line{stroke-width:calc(var(--weight)*1px + 3px)}
+ .outer{stroke-width:calc(var(--weight)*1px + 7px)}
+ .pulse{stroke-width:calc(var(--weight)*1px + 3px);stroke-dasharray:5 33}
+ .photoPin span{font-size:.73rem}
+ .reading{font-size:.72rem;padding:5px 7px}
+}

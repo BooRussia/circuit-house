@@ -241,8 +241,8 @@ export function build(el,inspect,icon) {
  b.hidden=!(state.branch===br||state.trips[br])||y<62||y>h-60||x<4||x>w-4
  if(b.hidden)continue
  b.className='reading'+(state.trips[br]?' dead':!state.amps[i]?' idle':'')
- b.textContent=(i<3?'O'+(i+1):i<6?'F'+(i-2):'Range')+' · '+(state.trips[br]?'No power':state.amps[i].toFixed(2).replace(/0$/,'')+' A')
- let bx=clamp(x,51,w-51),by=clamp(y+(i<3?25:-28),62,h-53);for(let j=0;j<6&&loc.some(([xx,yy])=>Math.abs(bx-xx)<102&&Math.abs(by-yy)<30);j++)by+=i<3?-31:31;loc.push([bx,by]);b.style.left=bx+'px';b.style.top=by+'px'
+ b.textContent=(i<3?'O'+(i+1):i<6?'F'+(i-2):'Range')+' · '+(state.trips[br]?'Off':state.amps[i].toFixed(2).replace(/0$/,'')+' A')
+ let bx=clamp(x,51,w-51),by=clamp(y+(i<3?25:-28),62,h-53);for(let j=0;j<6&&loc.some(([xx,yy])=>Math.abs(bx-xx)<(w<720?80:98)&&Math.abs(by-yy)<30);j++)by+=i<3?-31:31;loc.push([bx,by]);b.style.left=bx+'px';b.style.top=by+'px'
  }
  }
  function update(s){

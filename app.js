@@ -1,5 +1,5 @@
-import {build} from './model.js'
-import {section} from './cutaway.js'
+import {build} from './model.js?v=2'
+import {section} from './cutaway.js?v=2'
 import {icons} from './icons.js'
 const $=s=>document.querySelector(s),content=$('#content'),bottom=$('#bottom'),dlg=$('dialog')
 const icon=(id,size=19)=>'<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[id]+'</svg>'
