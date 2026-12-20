@@ -26,7 +26,7 @@ export function warm(){
  }
 }
 const container=document.querySelector('#closeup'),stage=document.querySelector('#stage'),house=document.querySelector('#photo')
-let last='',lastID='',serial=0,turn=0
+let last='',lastID='',serial=0
 let coords={utility:[190,100],transformer:[254,233],meter:[326,504],main:[300,505],panel:[451,552],outlets:[949,699],lights:[682,417],range:[644,494],lamp:[1011,545],living:[1097,392],wall:[1286,385]}
 export function showPhoto(view,cut){
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -44,7 +44,7 @@ export function showPhoto(view,cut){
  const html=`<div class="sceneFrame" style="${texture(key)}"><div class="photoMat"><div class="actual ${tone}" role="img" aria-label="${frames[key][2]}"></div><svg aria-hidden="true" class="fx" viewBox="0 0 768 512">${art}</svg>
  ${points.map(([x,y,label,cmd,dir='',color=''])=>`<button data-go="${cmd}" class="spot ${dir}" style="left:${x/7.68}%;top:${y/5.12}%;--spot:${color||'#f8cb79'}" aria-label="${label}"><i></i><span>${label}</span></button>`).join('')}</div>
  ${caption?'<div class="sceneCaption">'+caption+'</div>':''}</div>`
- const previous=container.firstElementChild,from=last,changed=last!==key
+ const previous=container.lastElementChild,from=last,changed=last!==key
  last=key;lastID=id;serial++
  const rev=serial
  house.inert=true

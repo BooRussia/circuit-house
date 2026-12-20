@@ -1,4 +1,4 @@
-import {showPhoto,warm,strip,order,names,ring,path} from './tour.js?v=3'
+import {showPhoto,warm,strip,order,names,ring,path} from './tour.js?v=4'
 import {section} from './cutaway.js?v=3'
 import {icons} from './icons.js'
 const $=s=>document.querySelector(s),content=$('#content'),bottom=$('#bottom'),dlg=$('dialog')
@@ -76,7 +76,7 @@ function breaker(i){
  change(i)
 }
 function switchLoad(i){
- if(i<3)chosen=i
+ if(i<3)chosen=i;else if(i<6&&selected==='lights')fixture=i-3
  on[i]=!on[i];change(Math.floor(i/3))
 }
 const back=(action,label)=>btn(action,label,'chevron-left','back')
@@ -194,28 +194,30 @@ function detail(){
   heading='Interior panel';msg='Tap a branch on the panel. Each breaker controls a different part of the house.'
   ;[[358,161,'left'],[420,221,'right'],[357,312,'left']].forEach(([x,y,dir],i)=>{
    let c=dark(i)?'#ed947c':tint[i]
-   dot(x,y,['Outlets','Lighting','Range'][i]+' · '+(dark(i)?'Off':amps(totals[i])),'br'+i,dir,c)
+   dot(x,y,['Outlets','Lighting','Range'][i]+' · '+(trips[i]?'Tripped':dark(i)?'Off':amps(totals[i])),'br'+i,dir,c)
    highlight(x,y,28,i===2?23:12,c)
   })
   v.caption='Example circuits · Tap a label to switch'
-  ui=serviceOpen()+panelButtons()+line('Total power',watts(total))+button('part-main','Exterior main','power','outline')+button('part-lights','Change light fixture','lightbulb','outline')
+  ui=serviceOpen()+panelButtons()+line('Total power',watts(total))+button('part-main','Exterior main','power','outline')+button('practice','Change light fixture','lightbulb','outline')
  }
  if(id==='outlets'){
-  let t=chosen
   if(sample){
    v.key=v.id='lamp';v.tone=draw[2]?'':'dimmed'
    dot(353,204,draw[2]?'Switch off':'Switch on','load2','right')
    msg='The table lamp plugs into outlet O3. The ceiling lights have a separate breaker.'
    heading='Table lamp';ui=line('Outlet 3',watts(draw[2]*120)+' · '+amps(draw[2]))+button('receptacles','See all outlets','plug','outline')
   }else{
-   heading='Three outlets, one breaker';msg='Tap any outlet to switch its load. The orange trace carries less current after each active load.'
+   heading='Three outlets, one breaker';msg='Tap an outlet to switch its load. The numbers along the orange line show the current feeding all loads beyond each point.'
+   if(!draw[2])v.art+='<defs><radialGradient id="shadeLamp"><stop stop-color="#10182a" stop-opacity=".78"/><stop offset="1" stop-color="#10182a" stop-opacity="0"/></radialGradient></defs><ellipse cx="201" cy="51" rx="154" ry="166" fill="url(#shadeLamp)"/><path d="M167 0H234L253 45Q201 58 155 45Z" fill="#8b8172" opacity=".94"/>'
    ;[97,385,669].forEach((x,j)=>{
     let a=draw.slice(j,3).reduce((a,b)=>a+b,0),z=j?[97,385][j-1]:0
     v.art+=path('M'+z+' 295H'+x+'V343',dark(0)?'#99a6ac':tint[0],play&&!!a)
-    dot(x,347,['Heater','Vacuum','Lamp'][j]+' · '+amps(draw[j]),'load'+j,'above',dark(0)?'#ff8a7b':tint[0])
+    dot(x,347,['Heater','Vacuum','Lamp'][j]+' · '+amps(draw[j]),'load'+j,'below',dark(0)?'#ff8a7b':tint[0])
     if(j===chosen)highlight(x,346,32,48)
+    let cx=(x+z)/2
+    v.art+='<g transform="translate('+cx+' 242)"><rect x="-46" y="-18" width="92" height="36" rx="8" fill="#101b26" opacity=".93"/><text fill="'+(dark(0)?'#c9c9c9':'#ffcf97')+'" text-anchor="middle" y="7" font-size="21" font-weight="600">'+amps(a)+'</text><path d="M0 18v32" stroke="#ffcf97" stroke-width="2"/></g>'
    })
-   v.caption=trips[0]?'Breaker tripped · All outlets off':warning(0)?'Overload · '+amps(totals[0])+' on a 20 A breaker':amps(totals[0])+' / 20 A · '+watts(totals[0]*120)
+   v.caption=!mainOn||off[0]?'Circuit off · No load current':trips[0]?'Breaker tripped · All outlets off':warning(0)?'Overload · '+amps(totals[0])+' on a 20 A breaker':amps(totals[0])+' / 20 A · '+watts(totals[0]*120)
    ui=serviceOpen()+'<div class="quickloads">'+loads.slice(0,3).map(([name,ic,w],j)=>btn('load'+j,'<span>'+name+'<small>'+watts(w)+' · '+amps(draw[j])+'</small></span><i class="switch"></i>',ic,'load '+(on[j]?'on':''))).join('')+'</div>'+line('Total',amps(totals[0])+' / 20 A')+bar(totals[0]*5,warning(0)?'#d42e43':'#ed8922')+(trips[0]?'<div class="notice">Tripped at '+amps(trips[0])+'. Reduce demand before resetting.</div>':warning(0)?'<div class="notice">Simulated trip after 3.2 seconds. Real trip times vary.</div>':'')+(trips[0]||off[0]?button('br0','Reset breaker','power'):'')+button('part-lamp','Inspect the table lamp','lamp','outline')
   }
   ui+=button('c0','Open 20 A lab','sliders-horizontal','outline')
@@ -228,7 +230,7 @@ function detail(){
   let [x,y]=[[383,343],[387,289],[502,145]][j]
   dot(x,y,lit?'Switch off':dark(1)?'Panel off':'Switch on',dark(1)?'part-panel':'load'+i,j===2?'left':'below',tint[1])
   if(!j)dot(384,51,'Change light fixture','practice','below')
-  msg='Switch one light. The others keep their own paths to hot and neutral.'
+  msg='Switch a light to compare the three parallel paths. The fixture exercise uses the kitchen pendant.'
   v.caption='F'+(1+j)+' · '+watts(draw[i]*120)+' · '+amps(draw[i])+ (dark(1)?' · Branch open':'')
   ui=tabs(['Kitchen','Living','Sconce'],fixture,'fixture')+button('practice','Change light fixture','lightbulb')+serviceOpen()
   ui+='<div class="lampBank">'+draw.slice(3,6).map((a,k)=>btn('load'+(k+3),'F'+(k+1)+' · '+watts(a*120),'lightbulb',a?'lit':'')).join('')+'</div>'+line('Lighting total',amps(totals[1]))+button('c1','Explore parallel wiring','cable','outline')
@@ -260,13 +262,15 @@ const tasks=[
  ['bench','Enclose and secure','The electrician checks the listed connectors, encloses all splices and secures the canopy without pinching wires.','Secure canopy',488,410,'above'],
  ['panel','Restore the circuit','After inspection, with covers in place, tools removed and everyone clear, the electrician removes the lockout and restores power.','Close breaker',421,225,'right'],
  ['switch','Test the new light','Turn the wall switch back on to test the new globe in the training kitchen.','Test switch',450,255,'left'],
- ['globe','The new fixture is on','The same 60 W load still draws 0.5 A at 120 V. The other parallel lights kept their own paths.','',0,0,'']
+ ['globe','The new fixture is on','At 120 V, the 60 W replacement draws 0.5 A. Once the breaker is back on, each lamp can operate independently.','',0,0,'']
 ]
 function practice(){
  let [key,title,body,label,x,y,d]=tasks[zoomStep],k=zoomStep
  let v={key,id:'lights',points:[],art:'',caption:'Training rig · '+(k<2?'Isolation not verified':k<4?'Do not touch · Verification pending':k<11?'Verified off · Isolated':'Power restored')}
- let primary='advance',extra='',choices=[]
+ let primary='advance',extra=''
+ if(k===0||k===11){v.art+=ring(448,247,54,108)}
  if(k===1){v.points.push([358,162,'Outlets','mistake','left'],[358,317,'Range','mistake','left'])}
+ if(k===3||k>3&&k<11)v.caption=k===3?'Lockout applied · Test required':'Isolated · Absence of voltage verified'
  if(k===3){
  label=['Prove tester','Check all conductors','Recheck tester'][substep]
  body=['First the electrician proves the rated tester on a known live source.','Then the electrician checks every relevant conductor at the work point, including possible backfeed.','A second known-live check confirms the tester still works. An uncertain result means stop.'][substep]
@@ -282,8 +286,11 @@ function practice(){
  body=['Which verified lead bonds exposed metal for fault protection?','Which conductor completes the normal 120 V circuit?','Which conductor brings switched power to the lamp?'][substep]
  extra='<div class="connections">'+row.map((j,i)=>btn(j===substep?'advance':j<substep?'matched':'mistake',f[j],j<substep?'circle-check':'cable',j<substep?'passed':'')).join('')+'</div><p class="small mt">The electrician uses the fixture instructions and connectors listed for the actual wires. Unknown wiring means stop.</p>'
  v.points=row.map((j,i)=>[180+i*200,254,f[j],j===substep?'advance':j<substep?'matched':'mistake',i===1?'below':'above',j<substep?'#71e4bb':'#f4ce82'])
- v.art+=path('M180 254V327H92V361M380 254V335H190V366M580 254V348H292V388','#d8ae6e',false)
- v.caption='Function check · Conceptual labels, not a wiring diagram'
+ v.art+='<rect x="74" y="115" width="620" height="296" rx="18" fill="#0d1723" fill-opacity=".86"/>'+row.map((j,i)=>{
+   let cx=180+i*200
+   return '<circle cx="'+cx+'" cy="254" r="39" fill="#1a2d3a" stroke="'+(j<substep?'#71e4bb':'#758997')+'" stroke-width="2"/>'+ (j<substep?'<path d="M'+(cx-14)+' 214l11 10 20-23" fill="none" stroke="#71e4bb" stroke-width="5"/>':'')
+  }).join('')
+ v.caption='Function check · Match by role, never by appearance'
  }
  if(label){v.points.push([x,y,label,primary,d]);if(![3,7].includes(k))v.art+=ring(x,y,32,29)}
  if(k===12)v.caption='Replacement complete · 120 V · 60 W'

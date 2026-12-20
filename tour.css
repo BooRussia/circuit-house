@@ -80,3 +80,11 @@ body[data-screen=detail] #content>.outline{margin-top:12px}
 @media(max-height:650px) and (max-width:800px){body[data-screen=home] main{grid-template-rows:330px 340px}body[data-screen=detail] main{grid-template-rows:300px 450px}}
 @media(prefers-reduced-motion:reduce){.focusRing,.osc{animation:none}*{scroll-behavior:auto!important;transition:none!important}}
 
+@container(max-width:490px){
+ .spot span{padding:8px 6px;font-size:.7rem}
+ .spot.above span,.spot.below span{max-width:45cqw}
+}
+@media(max-width:600px){
+ .lead{font-size:.93rem}
+ .sceneCaption{max-width:96%;font-size:.755rem}
+}
